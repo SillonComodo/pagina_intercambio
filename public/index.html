@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ruleta de amigo secreto</title>
+<meta name="claude:search" content="Ruleta navideña de amigo secreto para un laboratorio. El organizador edita la lista de integrantes, cada persona entra con su código, gira la ruleta y su resultado queda guardado; los nombres ya elegidos aparecen con candado. Tiene música navideña y fondo de trineo.">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--snow:#fbf6ea;--muted:#d6e5dc;--gold:#e9b949;--red:#c8102e;--pine:#135840;--card:rgba(6,32,23,.86)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color:var(--snow);font:16px/1.5 Nunito,system-ui,sans-serif;background:#072319;overflow-x:hidden}
+.bg{position:fixed;inset:0;background:linear-gradient(rgba(5,28,20,.55),rgba(5,28,20,.82)),url(fondo.jpg) 30% center/cover no-repeat;z-index:-1}
+button,input,textarea{font:inherit}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.snow{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.snow i{position:absolute;top:-10px;border-radius:50%;background:#fff;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(106vh)}}
+header,main{position:relative;max-width:760px;margin:0 auto;padding:12px 16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+header b{color:var(--gold);font-weight:900;text-shadow:0 1px 4px #000}
+main{text-align:center;padding-bottom:48px}
+h1,h2{font-family:"Mountains of Christmas",cursive;line-height:1.1;margin:8px 0;text-shadow:0 3px 8px rgba(0,0,0,.6)}
+h1{font-size:clamp(36px,8vw,54px)}h2{font-size:30px}
+.hero{display:block;width:100%;border-radius:20px;border:3px solid var(--gold);box-shadow:0 18px 40px rgba(0,0,0,.5);margin-bottom:10px}
+.card{background:var(--card);border:1.5px solid rgba(233,185,73,.45);border-radius:20px;padding:18px;margin:14px auto;max-width:560px;text-align:left}
+.center{text-align:center}
+input,textarea{width:100%;border-radius:12px;border:2px solid var(--gold);background:var(--snow);color:#0c2a20;padding:10px 14px;font-weight:800}
+textarea{min-height:190px;resize:vertical;font-weight:700}
+label{display:block;font-weight:800;margin:10px 0 6px}
+.btn{min-height:46px;padding:0 24px;border:0;border-radius:999px;background:linear-gradient(#e2223f,var(--red) 60%,#8f0c22);color:#fff;font-weight:900;font-size:17px;cursor:pointer;box-shadow:0 4px 0 #5e0716}
+.btn:disabled{opacity:.55;cursor:default}
+.ghost{background:rgba(6,32,23,.7);border:1.5px solid rgba(251,246,234,.5);box-shadow:none;font-size:14px;min-height:38px;padding:0 14px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.msg{min-height:1.5em;color:#ffd5da;font-weight:800;margin:10px 0 0;text-align:center}
+.small{font-size:14px;color:var(--muted)}
+.wheel{position:relative;width:min(92vw,520px);aspect-ratio:1;margin:18px auto}
+.wheel .rotor{width:100%;height:100%}.wheel svg{display:block;width:100%;height:100%}
+.pointer{position:absolute;left:50%;top:-14px;transform:translateX(-50%);width:0;height:0;border:18px solid transparent;border-top:44px solid var(--gold);border-bottom:0;filter:drop-shadow(0 3px 3px #000);z-index:2}
+.result{background:#fff6de;color:#0c2a20;border-radius:20px;box-shadow:0 0 0 4px var(--gold);padding:18px;max-width:440px;margin:16px auto}
+.result .who{font-family:"Mountains of Christmas",cursive;font-size:52px;line-height:1.1;color:var(--red);overflow-wrap:anywhere}
+.result .ghost{color:#0c2a20;background:none;border-color:#0c2a20;margin:6px 3px 0}
+.covered .who{filter:blur(16px);user-select:none}
+.row{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(251,246,234,.15)}
+.row code{font-size:17px;font-weight:900;letter-spacing:.1em;color:var(--gold);user-select:all}
+.row .info{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.row .acts{display:flex;gap:6px;flex-wrap:wrap}a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--snow)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<header>
+  <b>Amigo secreto · Navidad</b>
+  <span>
+    <button class="btn ghost" id="sound" type="button">🔇 Activar música</button>
+    <button class="btn ghost" id="adminBtn" type="button">⚙️ Organizador</button>
+  </span>
+</header>
+<main>
+  <section id="vEntry">
+    <img class="hero" src="fondo.jpg" alt="Santa en su trineo con dos robots vestidos de duende">
+    <h1>Tu amigo secreto te espera</h1>
+    <form class="card center" id="codeForm" autocomplete="off">
+      <label for="code">Tu código secreto</label>
+      <input id="code" autocapitalize="characters" spellcheck="false" maxlength="12" style="text-align:center;font-size:22px;letter-spacing:.14em;text-transform:uppercase">
+      <p><button class="btn">Abrir mi sobre</button></p>
+      <p class="msg" id="codeMsg" role="alert"></p>
+    </form>
+  </section>
+
+  <section id="vGame" hidden>
+    <h1 id="hello"></h1>
+    <p>Gira la ruleta. Los nombres con 🔒 ya fueron elegidos.</p>
+    <div class="wheel"><div class="pointer"></div><div class="rotor" id="rotor"></div></div>
+    <button class="btn" id="spin" type="button">Girar</button>
+    <p class="msg" id="gameMsg" role="alert"></p>
+    <div class="result" id="result" role="status" hidden>
+      <b>Te toca regalarle a</b>
+      <div class="who" id="who"></div>
+      <div>Guarda el secreto 🤫</div>
+      <button class="btn ghost" id="cover" type="button">Ocultar nombre</button>
+    </div>
+    <p><button class="btn ghost" id="back" type="button">Salir</button></p>
+  </section>
+
+  <section id="vPin" hidden>
+    <h2>Zona del organizador</h2>
+    <form class="card center" id="pinForm">
+      <label for="pin">PIN</label>
+      <input id="pin" type="password" autocomplete="off">
+      <p><button class="btn">Entrar</button> <button class="btn ghost" type="button" data-home>Volver</button></p>
+      <p class="msg" id="pinMsg" role="alert"></p>
+    </form>
+  </section>
+
+  <section id="vAdmin" hidden>
+    <h2>Personas y enlaces</h2>
+    <div class="card">
+      <form id="addForm">
+        <label for="addNames">Agregar personas (una por renglón)</label>
+        <textarea id="addNames" style="min-height:80px"></textarea>
+        <div class="tools"><button class="btn">Agregar</button></div>
+      </form>
+      <p class="msg" id="adminMsg" role="status"></p>
+      <div id="list"></div>
+      <div class="tools">
+        <button class="btn ghost" id="copyAll" type="button">Copiar todos los enlaces</button>
+        <button class="btn ghost" id="reveal" type="button">Ver quién le tocó a quién</button>
+        <button class="btn ghost" id="reset" type="button">Borrar resultados</button>
+        <button class="btn ghost" type="button" data-home>Salir</button>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const show = v => ['vEntry','vGame','vPin','vAdmin'].forEach(i => $(i).hidden = i !== v);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* nieve */
+for (let i = 0; i < 40; i++) {
+  const e = document.createElement('i'), s = 2 + Math.random() * 4;
+  e.style.cssText = `left:${Math.random()*100}%;width:${s}px;height:${s}px;opacity:${.3+Math.random()*.6};animation-duration:${8+Math.random()*10}s;animation-delay:${-Math.random()*18}s`;
+  $('snow').appendChild(e);
+}
+
+
+async function api(body) {
+  let r, j;
+  try {
+    r = await fetch('/api/sorteo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    j = await r.json();
+  } catch (e) { throw new Error('No hay conexión con el sorteo. Intenta de nuevo.'); }
+  if (!r.ok) throw new Error(j.error);
+  return j;
+}
+
+/* ---------- participante ---------- */
+let code = '', data = null, order = [], rot = 0, spinning = false;
+
+function home() {
+  if (spinning) return;
+  code = ''; data = null; order = []; pin = ''; revealed = false;
+  $('code').value = ''; $('codeMsg').textContent = ''; $('who').textContent = ''; $('rotor').innerHTML = ''; $('list').innerHTML = '';
+  history.replaceState(null, '', location.pathname);
+  show('vEntry');
+}
+async function open(raw) {
+  const c = String(raw).toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (!c) return;
+  $('codeMsg').textContent = 'Abriendo tu sobre…';
+  try { data = await api({ action: 'login', code: c }); } catch (e) { show('vEntry'); return $('codeMsg').textContent = e.message; }
+  code = c; rot = 0; order = [];
+  $('code').value = ''; $('codeMsg').textContent = '';
+  $('hello').textContent = `¡Hola, ${data.name}!`;
+  $('gameMsg').textContent = ''; $('result').hidden = true; $('back').hidden = false;
+  $('spin').disabled = false; $('spin').textContent = 'Girar';
+  drawWheel(); show('vGame');
+}
+$('codeForm').addEventListener('submit', ev => { ev.preventDefault(); open($('code').value); });
+
+function drawWheel() {
+  const list = data.wheel, n = list.length, seg = 360 / n, R = 182;
+  if (order.length !== n || order.some(id => !list.some(p => p.id === id))) {
+    order = list.map(p => p.id);
+    for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  }
+  const pt = a => [200 + R * Math.sin(a * Math.PI / 180), 200 - R * Math.cos(a * Math.PI / 180)].map(v => v.toFixed(2)).join(' ');
+  const cols = [['#c8102e','#fff'], ['#135840','#fff'], ['#f7e7bd','#0c3a2c']];
+  let s = '<svg viewBox="0 0 400 400" role="img" aria-label="Ruleta de nombres"><circle cx="200" cy="200" r="199" fill="#c99a32"/><circle cx="200" cy="200" r="186" fill="#5e0716"/>';
+  order.forEach((id, i) => {
+    const p = list.find(x => x.id === id), a = i * seg;
+    const [bg, fg] = p.locked || p.self ? ['#5b625f', '#d5d9d7'] : cols[(i === n - 1 && n % 3 === 1) ? 1 : i % 3];
+    const label = p.locked ? `🔒 ${p.n}` : p.self ? `${p.n} (tú)` : p.n;
+    const fs = Math.max(6, Math.min(15, 330 / n, 190 / label.length));
+    s += `<path d="M200 200L${pt(a)}A${R} ${R} 0 0 1 ${pt(a + seg)}Z" fill="${bg}" stroke="rgba(0,0,0,.3)"/><text x="374" y="200" transform="rotate(${a + seg / 2 - 90} 200 200)" text-anchor="end" dominant-baseline="central" fill="${fg}" font-family="Nunito,sans-serif" font-weight="900" font-size="${fs.toFixed(1)}">${esc(label)}</text>`;
+  });
+  for (let i = 0; i < 24; i++) {
+    const a = i * 15 * Math.PI / 180;
+    s += `<circle cx="${(200 + 192.5 * Math.sin(a)).toFixed(1)}" cy="${(200 - 192.5 * Math.cos(a)).toFixed(1)}" r="4" fill="${i % 2 ? '#fff4c9' : '#ff5a6e'}"/>`;
+  }
+  s += '<circle cx="200" cy="200" r="30" fill="#e9b949"/><text x="200" y="201" text-anchor="middle" dominant-baseline="central" font-size="32" fill="#135840">★</text></svg>';
+  $('rotor').innerHTML = s;
+  $('rotor').style.transform = `rotate(${rot}deg)`;
+}
+
+$('spin').addEventListener('click', async () => {
+  if (spinning || !code) return;
+  spinning = true; $('spin').disabled = true; $('back').hidden = true; $('result').hidden = true; $('gameMsg').textContent = '';
+  audioStart();
+  try { data = await api({ action: 'spin', code }); }
+  catch (e) { spinning = false; $('spin').disabled = false; $('back').hidden = false; return $('gameMsg').textContent = e.message; }
+  drawWheel();
+  const seg = 360 / order.length, i = order.indexOf(data.target);
+  const want = (360 - (i * seg + seg / 2) + (Math.random() - .5) * seg * .6 + 360) % 360;
+  const from = rot, to = from - (from % 360) + 360 * 6 + want, dur = reduce ? 1500 : 6500, t0 = performance.now();
+  let last = Math.floor(from / seg), done = false;
+  const finish = () => {
+    if (done) return; done = true; spinning = false; rot = to;
+    $('rotor').style.transform = `rotate(${to}deg)`;
+    $('who').textContent = data.wheel.find(p => p.id === data.target).n;
+    $('result').hidden = false; $('result').classList.remove('covered'); $('cover').textContent = 'Ocultar nombre';
+    $('spin').disabled = false; $('spin').textContent = 'Girar otra vez'; $('back').hidden = false;
+    fanfare();
+    $('result').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+  const frame = now => {
+    if (done) return;
+    const p = Math.max(0, Math.min(1, (now - t0) / dur)), a = from + (to - from) * (1 - Math.pow(1 - p, 4));
+    $('rotor').style.transform = `rotate(${a}deg)`;
+    if (Math.floor(a / seg) !== last) { last = Math.floor(a / seg); tick(); }
+    p < 1 ? requestAnimationFrame(frame) : finish();
+  };
+  requestAnimationFrame(frame);
+  setTimeout(finish, dur + 400);
+});
+$('cover').onclick = () => { $('cover').textContent = $('result').classList.toggle('covered') ? 'Mostrar nombre' : 'Ocultar nombre'; };
+$('back').onclick = home;
+document.querySelectorAll('[data-home]').forEach(b => b.onclick = home);
+
+/* ---------- organizador ---------- */
+let pin = '', revealed = false, people = [];
+const link = p => `${location.origin}/#${p.c}`;
+const msg = p => `Hola ${p.n}, este es tu enlace para el amigo secreto: ${link(p)}`;
+$('adminBtn').onclick = () => { if (spinning) return; home(); $('pin').value = ''; $('pinMsg').textContent = ''; show('vPin'); };
+async function admin(extra = {}) {
+  people = (await api({ action: 'admin', pin, reveal: revealed, ...extra })).people;
+  $('list').innerHTML = people.map(p => `<div class="row" data-id="${esc(p.id)}">
+    <input value="${esc(p.n)}" maxlength="28" aria-label="Nombre"><code>${esc(p.c)}</code>
+    <button class="btn ghost" data-act="del" type="button" aria-label="Quitar">✕</button>
+    <div class="info small"><span>${p.to ? '🎁 le regala a <b>' + esc(p.to) + '</b>' : p.done ? '✅ ya giró' : '⏳ pendiente'}</span>
+    <span class="acts"><button class="btn ghost" data-act="copy" type="button">Copiar enlace</button>
+    <a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg(p))}">WhatsApp</a>
+    ${p.done ? '<button class="btn ghost" data-act="free" type="button">Liberar resultado</button>' : ''}</span></div></div>`).join('');
+  $('reveal').textContent = revealed ? 'Ocultar resultados' : 'Ver quién le tocó a quién';
+}
+async function edit(extra, ok = 'Guardado.') {
+  try { await admin(extra); $('adminMsg').textContent = ok; return true; }
+  catch (e) { $('adminMsg').textContent = e.message; admin().catch(() => {}); return false; }
+}
+$('pinForm').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  pin = $('pin').value; revealed = false;
+  try { await admin(); } catch (e) { return $('pinMsg').textContent = e.message; }
+  $('pin').value = ''; $('adminMsg').textContent = ''; show('vAdmin');
+});
+$('addForm').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  if (await edit({ op: 'add', names: $('addNames').value }, 'Agregado. Envía el enlace a las personas nuevas.')) $('addNames').value = '';
+});
+async function copy(t) {
+  try { await navigator.clipboard.writeText(t); $('adminMsg').textContent = 'Copiado.'; }
+  catch (e) { $('adminMsg').textContent = t; }
+}
+function armed(b) {
+  if (b.dataset.armed) return true;
+  b.dataset.armed = 1; const old = b.textContent; b.textContent = '¿Seguro?';
+  setTimeout(() => { delete b.dataset.armed; b.textContent = old; }, 3000);
+  return false;
+}
+$('list').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-act]'); if (!b) return;
+  const id = b.closest('.row').dataset.id;
+  if (b.dataset.act === 'copy') return copy(msg(people.find(p => p.id === id)));
+  if (armed(b)) edit({ op: b.dataset.act, id });
+});
+$('list').addEventListener('change', ev => edit({ op: 'rename', id: ev.target.closest('.row').dataset.id, name: ev.target.value }));
+$('copyAll').onclick = () => copy(people.map(p => `${p.n}: ${link(p)}`).join('\n'));
+$('reveal').onclick = () => { revealed = !revealed; edit({}, ''); };
+$('reset').onclick = () => { if (armed($('reset'))) edit({ op: 'reset' }); };
+
+/* ---------- música: Jingle Bells (dominio público), sintetizada ---------- */
+let ac, out, timer, nextT = 0, idx = 0, on = false, wanted = true;
+const A = [[76,1],[76,1],[76,2],[76,1],[76,1],[76,2],[76,1],[79,1],[72,1.5],[74,.5],[76,4]];
+const B = [[77,1],[77,1],[77,1.5],[77,.5],[77,1],[76,1],[76,1],[76,.5],[76,.5]];
+const MEL = [...A, ...B, [76,1],[74,1],[74,1],[76,1],[74,2],[79,2], ...A, ...B, [79,1],[79,1],[77,1],[74,1],[72,4]];
+function note(m, t, len, vol, type = 'sine', dest = out) {
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.value = 440 * Math.pow(2, (m - 69) / 12);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + len);
+  o.connect(g); g.connect(dest); o.start(t); o.stop(t + len + .05);
+}
+function pump() {
+  while (nextT < ac.currentTime + .4) {
+    const [m, d] = MEL[idx];
+    note(m, nextT, d * .25 + .35, .16); note(m + 12, nextT, .25, .05); note(m + 24, nextT, .1, .025);
+    if (d >= 1) note(m - 24, nextT, .3, .1, 'triangle');
+    nextT += d * .25; idx = (idx + 1) % MEL.length;
+  }
+}
+function audioStart() {
+  if (!wanted) return;
+  try {
+    if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain(); out.connect(ac.destination); }
+    ac.resume();
+    if (!timer) { nextT = ac.currentTime + .1; idx = 0; timer = setInterval(pump, 80); }
+    on = true; $('sound').textContent = '🔊 Música';
+  } catch (e) {}
+}
+function audioStop() { clearInterval(timer); timer = null; on = false; if (ac) ac.suspend(); $('sound').textContent = '🔇 Activar música'; }
+function tick() { if (on) note(96, ac.currentTime, .04, .07, 'square'); }
+function fanfare() { if (on) [72,76,79,84].forEach((m, i) => note(m, ac.currentTime + i * .13, i === 3 ? 1.2 : .25, .12, 'sawtooth')); }
+$('sound').onclick = () => { wanted = !on; wanted ? audioStart() : audioStop(); };
+// los navegadores solo dejan sonar después del primer toque
+const first = ev => { if (!ev.target.closest('#sound')) audioStart(); removeEventListener('pointerdown', first); };
+addEventListener('pointerdown', first);
+
+/* ---------- arranque: el enlace personal trae el código después del # ---------- */
+addEventListener('hashchange', () => { if (!spinning && location.hash) open(location.hash.slice(1)); });
+if (location.hash) open(location.hash.slice(1));
+})();
+</script>
+</body>
+</html>
