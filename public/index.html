@@ -67,7 +67,7 @@ label{display:block;font-weight:800;margin:10px 0 6px}
 <header>
   <b>Amigo secreto · Navidad</b>
   <span>
-    <button class="btn ghost" id="sound" type="button">🔇 Activar música</button>
+    <button class="btn ghost" id="sound" type="button">🔊 Música</button>
     <button class="btn ghost" id="adminBtn" type="button">⚙️ Organizador</button>
   </span>
 </header>
@@ -325,10 +325,17 @@ function audioStart() {
 function audioStop() { clearInterval(timer); timer = null; on = false; if (ac) ac.suspend(); $('sound').textContent = '🔇 Activar música'; }
 function tick() { if (on) note(96, ac.currentTime, .04, .07, 'square'); }
 function fanfare() { if (on) [72,76,79,84].forEach((m, i) => note(m, ac.currentTime + i * .13, i === 3 ? 1.2 : .25, .12, 'sawtooth')); }
-$('sound').onclick = () => { wanted = !on; wanted ? audioStart() : audioStop(); };
-// los navegadores solo dejan sonar después del primer toque
-const first = ev => { if (!ev.target.closest('#sound')) audioStart(); removeEventListener('pointerdown', first); };
-addEventListener('pointerdown', first);
+$('sound').onclick = () => { wanted = !(on && ac && ac.state === 'running'); wanted ? audioStart() : audioStop(); };
+// La música queda encendida por defecto. Si el navegador no permite sonar al cargar,
+// arranca con el primer toque, clic o tecla.
+const GESTOS = ['pointerup', 'touchend', 'click', 'keydown'];
+function first(ev) {
+  if (ev.target.closest && ev.target.closest('#sound')) return;
+  audioStart();
+  if (ac && ac.state === 'running') GESTOS.forEach(g => removeEventListener(g, first, true));
+}
+GESTOS.forEach(g => addEventListener(g, first, true));
+audioStart();
 
 /* ---------- animación de Santa: mouse encima, toque o teclado ---------- */
 {
