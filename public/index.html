@@ -47,6 +47,18 @@ label{display:block;font-weight:800;margin:10px 0 6px}
 .row .info{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 .row .acts{display:flex;gap:6px;flex-wrap:wrap}a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--snow)}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.santa{position:relative;overflow:hidden;aspect-ratio:16/9}
+.santa img{position:absolute;display:block;pointer-events:none;user-select:none}
+.santa .base{inset:0;width:100%;height:100%}
+.santa .sorpresa{opacity:0;transition:opacity .15s}
+.santa .gorro{position:absolute;inset:0;pointer-events:none;transform-origin:19.9% 6.9%}
+.santa .pompon{transform-origin:54% 21%}
+.santa .cara{position:absolute;left:12%;top:0;width:21%;height:35%;border:0;border-radius:45%;background:none;cursor:pointer}
+.santa.on .sorpresa{opacity:1}
+.santa.on .gorro{animation:gorro .9s ease-in-out infinite}
+.santa.on .pompon{animation:pompon .9s ease-in-out infinite}
+@keyframes gorro{0%,100%{transform:none}25%{transform:translateY(-1.2%) rotate(-4deg)}65%{transform:translateY(-.3%) rotate(3deg)}}
+@keyframes pompon{0%,100%{transform:none}30%{transform:rotate(18deg)}70%{transform:rotate(-16deg)}}
 </style>
 </head>
 <body>
@@ -61,7 +73,15 @@ label{display:block;font-weight:800;margin:10px 0 6px}
 </header>
 <main>
   <section id="vEntry">
-    <img class="hero" src="fondo.jpg" alt="Santa en su trineo con dos robots vestidos de duende">
+    <div class="hero santa" id="santa">
+      <img class="base" src="santa-base.jpg" alt="Santa en su trineo con dos robots vestidos de duende">
+      <img class="sorpresa" src="sorpresa.webp" alt="" style="left:15.625%;top:5.556%;width:10.417%">
+      <div class="gorro">
+        <img src="gorro.webp" alt="" style="left:11.458%;top:0;width:14.062%">
+        <img class="pompon" src="pompon.webp" alt="" style="left:12.24%;top:10.648%;width:4.948%">
+      </div>
+      <button class="cara" id="cara" type="button" aria-label="Sorprender a Santa"></button>
+    </div>
     <h1>Tu amigo secreto te espera</h1>
     <form class="card center" id="codeForm" autocomplete="off">
       <label for="code">Tu código secreto</label>
@@ -309,6 +329,20 @@ $('sound').onclick = () => { wanted = !on; wanted ? audioStart() : audioStop(); 
 // los navegadores solo dejan sonar después del primer toque
 const first = ev => { if (!ev.target.closest('#sound')) audioStart(); removeEventListener('pointerdown', first); };
 addEventListener('pointerdown', first);
+
+/* ---------- animación de Santa: mouse encima, toque o teclado ---------- */
+{
+  const santa = $('santa'), cara = $('cara');
+  const set = v => santa.classList.toggle('on', v);
+  cara.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') set(true); });
+  cara.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') set(false); });
+  let timer, touch = false;
+  cara.addEventListener('pointerdown', e => { touch = e.pointerType !== 'mouse'; });
+  cara.addEventListener('click', e => {
+    if (!touch && e.detail) return;
+    set(true); clearTimeout(timer); timer = setTimeout(() => set(false), 2200);
+  });
+}
 
 /* ---------- arranque: el enlace personal trae el código después del # ---------- */
 addEventListener('hashchange', () => { if (!spinning && location.hash) open(location.hash.slice(1)); });
