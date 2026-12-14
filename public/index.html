@@ -59,10 +59,31 @@ label{display:block;font-weight:800;margin:10px 0 6px}
 .santa.on .pompon{animation:pompon .9s ease-in-out infinite}
 @keyframes gorro{0%,100%{transform:none}25%{transform:translateY(-1.2%) rotate(-4deg)}65%{transform:translateY(-.3%) rotate(3deg)}}
 @keyframes pompon{0%,100%{transform:none}30%{transform:rotate(18deg)}70%{transform:rotate(-16deg)}}
+/* fondo animado: solo en la pantalla de la ruleta */
+.fondo-ruleta{display:none;position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+body:has(#vGame:not([hidden])) .fondo-ruleta{display:block}
+.fondo-ruleta .santa{--w:max(100vw,177.78vh);position:absolute;width:var(--w);left:calc((100vw - var(--w)) * .18);top:0}
+.fondo-ruleta::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(5,28,20,.3),rgba(5,28,20,.55))}
+.fondo-ruleta .sorpresa{animation:f-cara 2.8s linear infinite}
+.fondo-ruleta .gorro{animation:f-gorro 2.8s ease-in-out infinite}
+.fondo-ruleta .pompon{animation:f-pompon 2.8s ease-in-out infinite}
+@keyframes f-cara{0%,35%{opacity:0}40%,95%{opacity:1}100%{opacity:0}}
+@keyframes f-gorro{0%,36%,68%,100%{transform:none}44%,76%{transform:translateY(-1.2%) rotate(-4deg)}58%,90%{transform:translateY(-.3%) rotate(3deg)}}
+@keyframes f-pompon{0%,36%,68%,100%{transform:none}46%,78%{transform:rotate(18deg)}60%,91%{transform:rotate(-16deg)}}
 </style>
 </head>
 <body>
 <div class="bg"></div>
+<div class="fondo-ruleta" aria-hidden="true">
+  <div class="santa">
+    <img class="base" src="santa-base.jpg" alt="">
+    <img class="sorpresa" src="sorpresa.webp" alt="" style="left:15.625%;top:5.556%;width:10.417%">
+    <div class="gorro">
+      <img src="gorro.webp" alt="" style="left:11.458%;top:0;width:14.062%">
+      <img class="pompon" src="pompon.webp" alt="" style="left:12.24%;top:10.648%;width:4.948%">
+    </div>
+  </div>
+</div>
 <div class="snow" id="snow" aria-hidden="true"></div>
 <header>
   <b>Amigo secreto · Navidad</b>
