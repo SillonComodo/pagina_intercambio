@@ -216,10 +216,12 @@ function drawWheel() {
   let s = '<svg viewBox="0 0 400 400" role="img" aria-label="Ruleta de nombres"><circle cx="200" cy="200" r="199" fill="#c99a32"/><circle cx="200" cy="200" r="186" fill="#5e0716"/>';
   order.forEach((id, i) => {
     const p = list.find(x => x.id === id), a = i * seg;
-    const [bg, fg] = p.locked || p.self ? ['#5b625f', '#d5d9d7'] : cols[(i === n - 1 && n % 3 === 1) ? 1 : i % 3];
-    const label = p.locked ? `🔒 ${p.n}` : p.self ? `${p.n} (tú)` : p.n;
+    const [bg, fg] = cols[(i === n - 1 && n % 3 === 1) ? 1 : i % 3];
+    const label = p.self ? `${p.n} (tú)` : p.n;
     const fs = Math.max(6, Math.min(15, 330 / n, 190 / label.length));
     s += `<path d="M200 200L${pt(a)}A${R} ${R} 0 0 1 ${pt(a + seg)}Z" fill="${bg}" stroke="rgba(0,0,0,.3)"/><text x="374" y="200" transform="rotate(${a + seg / 2 - 90} 200 200)" text-anchor="end" dominant-baseline="central" fill="${fg}" font-family="Nunito,sans-serif" font-weight="900" font-size="${fs.toFixed(1)}">${esc(label)}</text>`;
+    // candado pequeño junto al centro; el sector conserva su color
+    if (p.locked) s += `<text x="252" y="200" transform="rotate(${a + seg / 2 - 90} 200 200)" text-anchor="middle" dominant-baseline="central" font-size="${Math.min(11, 220 / n).toFixed(1)}" opacity=".8">🔒</text>`;
   });
   for (let i = 0; i < 24; i++) {
     const a = i * 15 * Math.PI / 180;
